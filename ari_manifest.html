@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>わたしのマニフェスト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6e3;
+    --card-bg: #fffdf7;
+    --accent-red: #c93a2a;
+    --accent-orange: #d4960a;
+    --accent-gold: #e8c46a;
+    --text-main: #2c2218;
+    --text-sub: #7a6a58;
+    --text-muted: #b0a090;
+    --forgive-bg: #fff8f0;
+    --affirm-bg: #f7f3e8;
+    --divider: #e8d8b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text-main);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .header {
+    padding: 14px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--accent-red);
+    letter-spacing: 0.15em;
+  }
+  .menu-btn {
+    background: none;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    color: var(--text-sub);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+  .meta-bar {
+    padding: 10px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .category-label {
+    font-size: 11px;
+    color: var(--accent-orange);
+    letter-spacing: 0.15em;
+  }
+  .progress-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .progress-track {
+    height: 2px;
+    background: var(--divider);
+    flex-shrink: 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-red), var(--accent-orange));
+    transition: width 0.3s ease;
+  }
+  .viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 20px 20px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .card-inner {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--divider);
+    overflow: hidden;
+    min-height: calc(100% - 4px);
+  }
+  .forgive-block {
+    background: var(--forgive-bg);
+    padding: 24px 22px 20px;
+  }
+  .block-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .forgive-block p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 2.1;
+    color: var(--text-sub);
+  }
+  .card-divider {
+    text-align: center;
+    padding: 14px 0;
+    color: var(--accent-gold);
+    font-size: 16px;
+    background: var(--card-bg);
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+  }
+  .affirm-block {
+    background: var(--affirm-bg);
+    padding: 20px 22px 28px;
+  }
+  .affirm-block .block-label {
+    color: var(--accent-red);
+  }
+  .affirm-block p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 2.2;
+    color: var(--text-main);
+  }
+  .nav {
+    padding: 12px 20px 16px;
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    border-top: 1px solid var(--divider);
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--divider);
+    background: var(--card-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn.next {
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+    color: #fff;
+    border-color: transparent;
+  }
+  .nav-btn.next:disabled {
+    background: var(--divider);
+    color: var(--text-muted);
+  }
+  .menu-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(44,34,24,0.5);
+    z-index: 200;
+  }
+  .menu-overlay.show { display: block; }
+  .menu-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: min(320px, 90vw);
+    height: 100%;
+    background: var(--bg);
+    padding: 28px 24px;
+    overflow-y: auto;
+    z-index: 300;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .menu-overlay.show .menu-panel { transform: translateX(0); }
+  .menu-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    color: var(--accent-red);
+    letter-spacing: 0.2em;
+    margin-bottom: 24px;
+  }
+  .menu-close {
+    position: absolute;
+    top: 20px; right: 24px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .menu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .menu-item {
+    padding: 14px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid transparent;
+  }
+  .menu-item:hover {
+    background: rgba(212,150,10,0.08);
+    border-color: rgba(212,150,10,0.2);
+  }
+  .menu-item-num { font-size: 11px; color: var(--accent-red); min-width: 20px; }
+  .menu-item-name { font-size: 14px; color: var(--text-main); flex: 1; }
+  .menu-item-count { font-size: 11px; color: var(--text-muted); }
+  .complete-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #fff8e6 0%, #fff3d6 100%);
+    z-index: 400;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 40px;
+    text-align: center;
+  }
+  .complete-screen.show { display: flex; }
+  .complete-icon { font-size: 52px; }
+  .complete-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    color: var(--accent-red);
+    line-height: 2.0;
+  }
+  .complete-sub { font-size: 13px; color: var(--text-sub); line-height: 2.2; }
+  .complete-restart {
+    margin-top: 16px;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+    border: none;
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    padding: 14px 36px;
+    border-radius: 40px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="header-title">わたしのマニフェスト</span>
+  <button class="menu-btn" onclick="openMenu()">カテゴリ</button>
+</div>
+<div class="meta-bar">
+  <span class="category-label" id="categoryLabel"></span>
+  <span class="progress-text" id="progressText"></span>
+</div>
+<div class="progress-track">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+<div class="viewport" id="viewport"></div>
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="go(-1)">← 前へ</button>
+  <button class="nav-btn next" id="nextBtn" onclick="go(1)">次へ →</button>
+</div>
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenuIfOutside(event)">
+  <div class="menu-panel">
+    <button class="menu-close" onclick="closeMenu()">×</button>
+    <div class="menu-title">カテゴリ一覧</div>
+    <ul class="menu-list" id="menuList"></ul>
+  </div>
+</div>
+<div class="complete-screen" id="completeScreen">
+  <div class="complete-icon">✦</div>
+  <div class="complete-title">すべて読み終わりました<br>お疲れさまでした</div>
+  <div class="complete-sub">あなたはそのままで、すでに完全です。</div>
+  <button class="complete-restart" onclick="restart()">はじめから読む</button>
+</div>
+<script>
+const data = [
+  {
+    category: "❶ 自己価値・自分自身について",
+    cards: [
+      { forgive: "証明しないと存在を認めてもらえないと思ってしまうことを許します。何も証明しなくても、ここにいるだけで十分であることを認めます。許可します。", affirm: "わたしは証明しなくていいです。ここにいるだけで、十分です。" },
+      { forgive: "自分の感情が大きすぎて受け取ってもらえないと感じてきたことを許します。わたしの感情の豊かさは、受け取ってもらえることを認めます。許可します。", affirm: "わたしの感情は豊かです。その豊かさを受け取ってくれる人がいます。" },
+      { forgive: "わたしがわたしのままでいると、誰かを不快にさせてしまうと思ってきたことを許します。わたしがわたしのままでいることを認めます。許可します。", affirm: "わたしはわたしのままでいていいです。そのままのわたしが、ここにいていい。" },
+      { forgive: "自分の欲求を優先すると誰かを傷つけると思ってきたことを許します。自分を大切にすることが、まわりを大切にすることにつながることを認めます。許可します。", affirm: "わたしは自分を大切にしていいです。自分を大切にするほど、まわりも大切にできます。" },
+      { forgive: "自分の本音を出してはいけないと思ってきたことを許します。本音を話していいことを認めます。許可します。", affirm: "わたしは本音を話していいです。本音のわたしで、ここにいていい。" },
+      { forgive: "何者かにならないと出てはいけないと思ってきたことを許します。今のわたしのまま出ていいことを認めます。許可します。", affirm: "わたしは今のわたしのまま、出ていいです。準備が整っていなくても、今のわたしで十分です。" },
+      { forgive: "自分の内側の感覚を信じていい根拠がないと思ってきたことを許します。内側の感覚を信じていいことを認めます。許可します。", affirm: "わたしは自分の感覚を信じていいです。内側の感覚は、正直です。" },
+      { forgive: "わたしはどこかおかしいと思ってきたことを許します。わたしはそのままで自然体であることを認めます。許可します。", affirm: "わたしはそのままで自然体です。ありのままのわたしで、いていいです。" },
+      { forgive: "弱いのがバレたら全部崩れると思って、ずっと強くいようとしてきたことを許します。弱さを見せても大丈夫であることを認めます。許可します。", affirm: "弱さを見せても、わたしは大丈夫です。弱いところもわたしの一部です。" },
+      { forgive: "感情的になることは恥ずかしいと思ってきたことを許します。感情を感じることは自然なことであることを認めます。許可します。", affirm: "感情を感じることは、自然なことです。感情豊かなわたしで、いていいです。" },
+      { forgive: "もっとうまくやれるはずなのにできていないと自分を責めてきたことを許します。今のわたしは今できることをしていることを認めます。許可します。", affirm: "今のわたしは、今できることをしています。それで十分です。" },
+      { forgive: "本当に望むことはわがままだと思ってきたことを許します。望んでいいことを認めます。許可します。", affirm: "わたしは望んでいいです。わたしの望みは、大切です。" },
+      { forgive: "輝こうとすると何かを失う気がしてきたことを許します。わたしが輝いても、何も失わないことを認めます。許可します。", affirm: "わたしは輝いていいです。輝いても、何も失いません。" }
+    ]
+  },
+  {
+    category: "❷ 愛・つながり・パートナーシップ",
+    cards: [
+      { forgive: "深く愛されるためには何かを差し出さなければならないと思ってきたことを許します。何も差し出さなくても、そのままで深く愛されることを認めます。許可します。", affirm: "わたしは何も差し出さなくても、そのままで愛されます。" },
+      { forgive: "愛は条件付きのものだと思ってきたことを許します。わたしへの愛は条件がないことを認めます。許可します。", affirm: "わたしへの愛に、条件はありません。そのままのわたしが、愛されます。" },
+      { forgive: "相手が喜ぶ自分でいなければ愛されないと思ってきたことを許します。本当のわたしのままで愛されることを認めます。許可します。", affirm: "わたしは本当のわたしのままで、愛されます。" },
+      { forgive: "本当の自分を見せたら去られると思ってきたことを許します。本当のわたしを見せるほど、本当のつながりが生まれることを認めます。許可します。", affirm: "本当のわたしを見せるほど、本当のつながりが生まれます。" },
+      { forgive: "感情で動くと関係が壊れると思って、感情を押さえてきたことを許します。感情を持ち込んでも関係は壊れないことを認めます。許可します。", affirm: "わたしの感情は、関係を壊しません。感情を持ち込むほど、関係は本物になります。" },
+      { forgive: "求めすぎると重いと思われると、自分の気持ちを小さく伝えてきたことを許します。わたしの気持ちをそのまま伝えていいことを認めます。許可します。", affirm: "わたしはわたしの気持ちをそのまま伝えていいです。伝えるほど、関係は深まります。" },
+      { forgive: "愛情を表現すると拒絶されるかもしれないと、黙ってきたことを許します。愛情を表現していいことを認めます。許可します。", affirm: "わたしは愛情を表現していいです。伝えた愛は、ちゃんと届きます。" },
+      { forgive: "愛されることへの信頼が薄かったことを許します。わたしは愛されることを認めます。許可します。", affirm: "わたしは愛されます。愛されることへの信頼が、今日からわたしの中で育ちます。" },
+      { forgive: "親密になるほど傷つく可能性が高まると、距離を保ってきたことを許します。親密さの中にいても大丈夫であることを認めます。許可します。", affirm: "親密さの中にいても、わたしは大丈夫です。" },
+      { forgive: "自分が満たされることより相手を満たすことを先にしてきたことを許します。わたし自身を満たすことが愛の始まりであることを認めます。許可します。", affirm: "わたしが満たされることが、愛の始まりです。わたしはまず、自分を満たしていいです。" },
+      { forgive: "居心地の悪さを感じても言葉にすると関係が壊れると思って、飲み込んできたことを許します。感じていることを伝えていいことを認めます。許可します。", affirm: "わたしは感じていることを伝えていいです。正直に伝えるほど、関係は本物になります。" },
+      { forgive: "誰かに頼ることは弱さだと思ってきたことを許します。頼ることも強さのひとつであることを認めます。許可します。", affirm: "頼ることも、強さです。わたしは頼っていいです。" },
+      { forgive: "一人でいる方が安全だと決めてきたことを許します。つながりの中にいても安全であることを認めます。許可します。", affirm: "つながりの中にいても、わたしは安全です。" },
+      { forgive: "わたしは最終的にはひとりだと信じてきたことを許します。わたしはひとりではないことを認めます。許可します。", affirm: "わたしはひとりではありません。わたしのそばに、いてくれる人がいます。" }
+    ]
+  },
+  {
+    category: "❸ 才能・仕事・社会への出方",
+    cards: [
+      { forgive: "自分が良いと思うものが他人に受け入れられる保証がないと思ってきたことを許します。わたしが本当に良いと思うものは届くことを認めます。許可します。", affirm: "わたしが本当に良いと思うものは、届きます。" },
+      { forgive: "表に出ると批判されると思って、出ることを躊躇してきたことを許します。表に出ていいことを認めます。許可します。", affirm: "わたしは表に出ていいです。出るほど、本当に響く人に届きます。" },
+      { forgive: "自分のアイデアを語るとバカにされると思って、語らなかったことを許します。アイデアを語っていいことを認めます。許可します。", affirm: "わたしはアイデアを語っていいです。わたしのアイデアは、価値があります。" },
+      { forgive: "成功するともっと多くのことを引き受けなければならないと思ってきたことを許します。わたしが望む形で成功していいことを認めます。許可します。", affirm: "わたしはわたしが望む形で、成功していいです。" },
+      { forgive: "もっと準備が整ってからでないと動いてはいけないと、ずっと待ってきたことを許します。今のわたしのまま動いていいことを認めます。許可します。", affirm: "わたしは今のわたしのまま、動いていいです。" },
+      { forgive: "才能があると思われると嫉妬される、攻撃されると思って、才能を隠してきたことを許します。才能をそのまま出していいことを認めます。許可します。", affirm: "わたしは才能をそのまま出していいです。" },
+      { forgive: "やり切る前に辞めたくなる衝動を抱えてきたことを許します。やり切れるわたしがいることを認めます。許可します。", affirm: "わたしはやり切れます。続ける力が、わたしにはあります。" },
+      { forgive: "地道に積み上げることへの疑いと疲れを感じてきたことを許します。積み重ねはちゃんと積み上がっていることを認めます。許可します。", affirm: "わたしの積み重ねは、ちゃんと積み上がっています。" },
+      { forgive: "正当に評価されないかもしれないという恐れを抱えてきたことを許します。わたしはちゃんと評価されることを認めます。許可します。", affirm: "わたしはちゃんと評価されます。本当の価値は、見える人には見えます。" },
+      { forgive: "自分のやり方はメジャーではないと引け目を感じてきたことを許します。わたしのやり方がわたしの強みであることを認めます。許可します。", affirm: "わたしのやり方が、わたしの強みです。オリジナルであることが、わたしの力です。" },
+      { forgive: "人に認められないと自分がやっていることへの確信が持てなかったことを許します。確信はわたしの内側にあることを認めます。許可します。", affirm: "わたしの確信は、わたしの内側にあります。わたしが信じることから、すべてが始まります。" }
+    ]
+  },
+  {
+    category: "❹ お金・豊かさ",
+    cards: [
+      { forgive: "お金は努力して獲得するもので、楽に手に入るはずがないと信じてきたことを許します。豊かさはわたしに自然に流れ込むことを認めます。許可します。", affirm: "豊かさは、わたしに自然に流れ込みます。" },
+      { forgive: "受け取りすぎると何かが起こると思って、受け取りを制限してきたことを許します。受け取っていいことを認めます。許可します。", affirm: "わたしは受け取っていいです。受け取るほど、豊かさは循環します。" },
+      { forgive: "豊かさは突然奪われると恐れてきたことを許します。わたしの豊かさは安定していることを認めます。許可します。", affirm: "わたしの豊かさは、安定しています。豊かさはわたしのもとに留まります。" },
+      { forgive: "物質的に豊かになるとスピリチュアルな純粋さが失われると思ってきたことを許します。豊かであることと魂を生きることは両立することを認めます。許可します。", affirm: "豊かさとは、わたしの魂のありのままの周波数の現れです。" },
+      { forgive: "高く請求するのは恥ずかしい、申し訳ないと思ってきたことを許します。価値に見合った対価を受け取っていいことを認めます。許可します。", affirm: "わたしは価値に見合った対価を受け取っていいです。堂々と請求していいです。" },
+      { forgive: "稼ぐことへの罪悪感、誰かから取っているような感覚を持ってきたことを許します。わたしが稼ぐことで価値が循環することを認めます。許可します。", affirm: "わたしが稼ぐことで、価値が循環します。稼ぐことは、誰かへの貢献です。" },
+      { forgive: "お金はあってもいつか足りなくなると思ってきたことを許します。わたしには必要なものがいつも十分にあることを認めます。許可します。", affirm: "わたしには必要なものが、いつも十分にあります。" },
+      { forgive: "自分の価値を数字に変換することへの抵抗を感じてきたことを許します。わたしの価値は明確な数字で表せることを認めます。許可します。", affirm: "わたしの価値は、明確な数字で表せます。その数字は、わたしへの敬意です。" }
+    ]
+  },
+  {
+    category: "❺ 感情・内面の動き",
+    cards: [
+      { forgive: "感情はコントロールしなければ危険だと思ってきたことを許します。感情はわたしの味方であることを認めます。許可します。", affirm: "感情は、わたしの味方です。感じるほど、わたしは自分と仲良くなります。" },
+      { forgive: "悲しみに入りすぎると戻ってこられなくなると恐れて、悲しむことを禁じてきたことを許します。悲しんでも戻ってこられることを認めます。許可します。", affirm: "わたしは悲しんでも、戻ってこられます。悲しみの中にいても、わたしは大丈夫です。" },
+      { forgive: "怒りを感じると自分が怖くなってきたことを許します。怒りを感じていいことを認めます。許可します。", affirm: "怒りを感じていいです。怒りはわたしの境界線を教えてくれます。" },
+      { forgive: "孤独を感じることは何かがおかしい証拠だと思ってきたことを許します。孤独を感じることもわたしの一部であることを認めます。許可します。", affirm: "孤独を感じることも、わたしの一部です。孤独を感じながらも、わたしは大丈夫です。" },
+      { forgive: "内側がザワついているのは自分のどこかが欠けているからだと思ってきたことを許します。ザワつきはわたしに何かを伝えているサインであることを認めます。許可します。", affirm: "内側のザワつきは、わたしへのサインです。わたしはそれを聴けます。" },
+      { forgive: "感じていることを全部感じると壊れてしまいそうだと思って、蓋をしてきたことを許します。感じても壊れないことを認めます。許可します。", affirm: "わたしは感じても、壊れません。感じるほど、わたしはわたしになります。" },
+      { forgive: "喜びや幸せは長続きしないと思ってきたことを許します。喜びはわたしの自然な状態であることを認めます。許可します。", affirm: "喜びは、わたしの自然な状態です。幸せはずっと続いていいです。" },
+      { forgive: "いい状態のとき次に何か悪いことが来る予感がして、身構えてきたことを許します。いい状態のままでいていいことを認めます。許可します。", affirm: "いい状態のままでいていいです。幸せの後にも、幸せが続きます。" }
+    ]
+  },
+  {
+    category: "❻ 体・行動・現実化",
+    cards: [
+      { forgive: "頑張り続けないと物事が維持できないと思ってきたことを許します。リラックスした状態でも物事は動いていることを認めます。許可します。", affirm: "リラックスしていても、物事は動いています。わたしは緩んでいていいです。" },
+      { forgive: "休むと遅れをとると思ってきたことを許します。休むことがわたしの力になることを認めます。許可します。", affirm: "休むことで、わたしはより大きく動けます。休んでいいです。" },
+      { forgive: "軽やかにやることへの信頼が薄く、重くやらなければならないと思ってきたことを許します。軽やかにやっていいことを認めます。許可します。", affirm: "軽やかにやっていいです。喜びと共に動くことが、わたしの自然な在り方です。" },
+      { forgive: "体の声より考えを優先してきたことを許します。体の声を聴いていいことを認めます。許可します。", affirm: "わたしは体の声を聴いていいです。体の声は、正直です。" },
+      { forgive: "エネルギーを出し続けた後に急にゼロになるパターンを繰り返してきたことを許します。自分のサイクルに乗って動いていいことを認めます。許可します。", affirm: "わたしは自分のサイクルに乗って動いていいです。流れに乗るほど、エネルギーは続きます。" },
+      { forgive: "行動しているのに現実が変わらない感覚を何度も感じてきたことを許します。わたしの行動は確実に現実を動かしていることを認めます。許可します。", affirm: "わたしの行動は、確実に現実を動かしています。変化は見えないところから始まっています。" },
+      { forgive: "自分のペースを守ると世界に置いていかれると思ってきたことを許します。自分のペースで進んでいいことを認めます。許可します。", affirm: "わたしは自分のペースで進んでいいです。わたしのリズムが、わたしに合った速さです。" }
+    ]
+  },
+  {
+    category: "❼ 家族・原家族・根っこのパターン",
+    cards: [
+      { forgive: "家族の中で自分の感情を後回しにしてきたことを許します。わたしの感情は後回しにしなくていいことを認めます。許可します。", affirm: "わたしの感情は、後回しにしなくていいです。わたしの感情は、大切です。" },
+      { forgive: "誰かの期待を背負ってきたことを許します。わたしはわたしの人生を生きていいことを認めます。許可します。", affirm: "わたしはわたしの人生を生きていいです。背負わなくていいものは、下ろしていいです。" },
+      { forgive: "家の中で本当の自分を出せなかったことを許します。本当のわたしで生きていいことを認めます。許可します。", affirm: "本当のわたしで生きていいです。本当のわたしが、ここにいていい。" },
+      { forgive: "もっと愛してほしかったという消化しきれない気持ちがあることを許します。その気持ちをそのまま感じていいことを認めます。許可します。", affirm: "その気持ちを、そのまま感じていいです。求めてきた愛が、今のわたしのもとにやってきます。" },
+      { forgive: "感情的に頼れる場所がずっとなかったことを許します。わたしには頼れる場所があることを認めます。許可します。", affirm: "わたしには、頼れる場所があります。感情を受け取ってくれる人が、います。" },
+      { forgive: "親の不安をわたしの不安として受け取ってきたことを許します。親の感情は親のもの、わたしの感情はわたしのものであることを認めます。許可します。", affirm: "親の感情は、親のものです。わたしの感情は、わたしのものです。" },
+      { forgive: "家族に認められることと本当に望むことがずれていたことを許します。わたしの望む道を生きながら愛されることを認めます。許可します。", affirm: "わたしは自分の望む道を生きながら、愛されます。" }
+    ]
+  },
+  {
+    category: "❽ 霊性・内側の感覚",
+    cards: [
+      { forgive: "自分の感覚やビジョンや直感を信じていいのかわからなかったことを許します。内側の感覚を信じていいことを認めます。許可します。", affirm: "わたしは内側の感覚を信じていいです。直感は、正直です。" },
+      { forgive: "内側で感じていることを人に話すと変な人と思われると心配してきたことを許します。感じていることを話していいことを認めます。許可します。", affirm: "わたしは感じていることを話していいです。わたしの言葉を必要としている人がいます。" },
+      { forgive: "魂の感覚と現実でうまくやることが両立しないと思ってきたことを許します。両方が同時にあっていいことを認めます。許可します。", affirm: "魂の感覚と現実は、両立します。両方がわたしの本当の姿です。" },
+      { forgive: "見えないものへの感受性が強すぎて疲弊してきたことを許します。感受性を上手に扱えることを認めます。許可します。", affirm: "わたしは感受性を上手に扱えます。感じる力は、わたしの才能です。" },
+      { forgive: "大きな何かとつながる感覚があるのに日常の中でそれを保てないと思ってきたことを許します。日常の中でもつながっていることを認めます。許可します。", affirm: "わたしは日常の中でも、つながっています。そのつながりは、どこにいても消えません。" }
+    ]
+  },
+  {
+    category: "❾ 「いい人でいなければ」パターン",
+    cards: [
+      { forgive: "怒らせてしまったら全部終わると思ってきたことを許します。相手が怒っても大丈夫であることを認めます。許可します。", affirm: "相手が怒っても、わたしは大丈夫です。わたしの安全は、相手の機嫌に依存しません。" },
+      { forgive: "相手が不機嫌なのはわたしのせいだと自動的に思ってきたことを許します。相手の感情は相手のものであることを認めます。許可します。", affirm: "相手の感情は、相手のものです。わたしはわたしの感情だけに責任を持ちます。" },
+      { forgive: "嫌われないために本音を引っ込めてきたことを許します。本音を話していいことを認めます。許可します。", affirm: "本音を話していいです。本音のわたしで、愛されます。" },
+      { forgive: "NOと言うと関係が壊れると思って、言えなかったことを許します。NOと言っていいことを認めます。許可します。", affirm: "わたしはNOと言っていいです。断れるほど、関係は本物になります。" },
+      { forgive: "自分の意見より場の空気を優先してきたことを許します。わたしの意見を言っていいことを認めます。許可します。", affirm: "わたしの意見を言っていいです。わたしが本音を言うほど、場は豊かになります。" },
+      { forgive: "誰かが傷ついたとき自動的に自分を責めてきたことを許します。誰かの痛みはわたしのせいではないことを認めます。許可します。", affirm: "誰かの痛みは、わたしのせいではありません。わたしは責めなくていいです。" },
+      { forgive: "助けてほしいと言えなかったことを許します。助けを求めていいことを認めます。許可します。", affirm: "助けを求めていいです。求めるほど、助けはやってきます。" },
+      { forgive: "自分が楽しんでいると誰かが苦しんでいる気がして罪悪感があったことを許します。わたしが楽しんでいいことを認めます。許可します。", affirm: "わたしは楽しんでいいです。わたしの喜びは、誰かを傷つけません。" }
+    ]
+  },
+  {
+    category: "❿ 「受け取れない」パターン",
+    cards: [
+      { forgive: "褒められても素直に受け取れなかったことを許します。褒め言葉をそのまま受け取っていいことを認めます。許可します。", affirm: "褒め言葉をそのまま受け取っていいです。それはわたしへの真実です。" },
+      { forgive: "愛情を向けられると本当に？と疑ってきたことを許します。わたしへの愛を信頼していいことを認めます。許可します。", affirm: "わたしへの愛を、信頼していいです。愛はわたしのものです。" },
+      { forgive: "サポートされることへの居心地の悪さがあったことを許します。サポートを受け取っていいことを認めます。許可します。", affirm: "サポートを受け取っていいです。受け取ることで、わたしはより大きく動けます。" },
+      { forgive: "誰かのやさしさには何か裏があるかもしれないと思ってきたことを許します。まわりのやさしさを信頼していいことを認めます。許可します。", affirm: "まわりのやさしさを、信頼していいです。" },
+      { forgive: "幸せをそのまま受け取ると次に何かが来る気がして身構えてきたことを許します。幸せをそのまま受け取っていいことを認めます。許可します。", affirm: "幸せをそのまま受け取っていいです。幸せの後にも、幸せが続きます。" },
+      { forgive: "自分にはそれほどの価値はないのにという感覚が先に来ていたことを許します。わたしには受け取るだけの価値があることを認めます。許可します。", affirm: "わたしには、受け取るだけの価値があります。その価値は、生まれた瞬間からあります。" },
+      { forgive: "もらいすぎると返せなくなるのが怖くて受け取りを制限してきたことを許します。受け取っていいことを認めます。許可します。", affirm: "受け取っていいです。受け取ることが、循環の始まりです。" }
+    ]
+  },
+  {
+    category: "⓫ 「自分を守るために閉じる」パターン",
+    cards: [
+      { forgive: "心を開くほど傷つく面積が増えると思って、閉じることで自分を守ってきたことを許します。心を開いても大丈夫であることを認めます。許可します。", affirm: "心を開いても、大丈夫です。開いた心が、本当のものを引き寄せます。" },
+      { forgive: "信頼した相手に裏切られた記憶があることを許します。またわたしは信頼できることを認めます。許可します。", affirm: "わたしはまた信頼できます。過去の経験は、わたしをより賢くしました。" },
+      { forgive: "感情的に近くなりすぎると自分を見失うと思って、距離を保ってきたことを許します。誰かと近くいながらわたしのままでいられることを認めます。許可します。", affirm: "わたしは誰かと近くいながら、わたしのままでいられます。" },
+      { forgive: "強くいることが安全を守る唯一の方法だと思ってきたことを許します。やわらかくいながら安全でいられることを認めます。許可します。", affirm: "やわらかくいながら、わたしは安全です。強がらなくても、大丈夫です。" },
+      { forgive: "リラックスしきることへの恐怖があったことを許します。緩んでいていいことを認めます。許可します。", affirm: "緩んでいていいです。リラックスした状態が、わたしの本来の姿です。" },
+      { forgive: "心から安心できる場所がどこにもない気がしてきたことを許します。安心はわたしの内側にあることを認めます。許可します。", affirm: "安心は、わたしの内側にあります。わたしがいるところが、安心の場所です。" }
+    ]
+  },
+  {
+    category: "⓬ 「見えない場所でだけ輝く」パターン",
+    cards: [
+      { forgive: "表舞台に立つと何かを失うと思ってきたことを許します。表舞台に立っていいことを認めます。許可します。", affirm: "わたしは表舞台に立っていいです。出るほど、届くべき人に届きます。" },
+      { forgive: "注目されることへの快感と恐怖が同時にあったことを許します。注目されていいことを認めます。許可します。", affirm: "注目されていいです。注目されるほど、わたしの本当の姿が伝わります。" },
+      { forgive: "前に出ると必ず誰かに潰される気がしてきたことを許します。前に出ても大丈夫であることを認めます。許可します。", affirm: "前に出ても、大丈夫です。わたしの道は、守られています。" },
+      { forgive: "自分の強さを出すと周囲の空気が変わって孤立すると感じてきたことを許します。強さを出すほど本当の仲間が集まることを認めます。許可します。", affirm: "強さを出すほど、本当の仲間が集まります。" },
+      { forgive: "本当の力は隠しておいた方が安全だと思ってきたことを許します。力を全部出していいことを認めます。許可します。", affirm: "力を全部出していいです。全部出すほど、わたしは輝きます。" },
+      { forgive: "認められることでさらに高い期待を背負わされるのが怖かったことを許します。認められても自分のペースで進んでいいことを認めます。許可します。", affirm: "認められても、自分のペースで進んでいいです。" }
+    ]
+  },
+  {
+    category: "⓭ 「変化・決断」のパターン",
+    cards: [
+      { forgive: "変わることで積み上げてきたものが無駄になる気がしてきたことを許します。変わることで積み上げてきたものが生きてくることを認めます。許可します。", affirm: "変わることで、積み上げてきたものが生きてきます。" },
+      { forgive: "どちらかを選ぶともう一方を永遠に失う気がしてきたことを許します。選んでいいことを認めます。許可します。", affirm: "わたしは選んでいいです。選ぶほど、わたしの人生はクリアになります。" },
+      { forgive: "完全に確信が持てるまで動けないを繰り返してきたことを許します。確信は動きながら生まれることを認めます。許可します。", affirm: "確信は動きながら生まれます。今日一歩動くことで、次が見えてきます。" },
+      { forgive: "現状維持の方が傷つかないかもしれないと留まってきたことを許します。動くことがわたしを守ることを認めます。許可します。", affirm: "動くことが、わたしを守ります。変化の先に、わたしが求めているものがあります。" },
+      { forgive: "うまくいきそうなとき自分でブレーキをかけてしまってきたことを許します。うまくいっていいことを認めます。許可します。", affirm: "うまくいっていいです。成功は、わたしに似合います。" }
+    ]
+  },
+  {
+    category: "⓮ 「時間・努力・成果」のパターン",
+    cards: [
+      { forgive: "すぐに結果が出なければ意味がないと思ってきたことを許します。時間をかけることでより本物のものが育つことを認めます。許可します。", affirm: "時間をかけることで、より本物のものが育ちます。わたしの結果は、ちゃんと来ます。" },
+      { forgive: "他の人はもっと早く進んでいる、わたしは遅いと自分を比べてきたことを許します。わたしのペースがわたしに合った速さであることを認めます。許可します。", affirm: "わたしのペースが、わたしに合った速さです。わたしは自分のタイミングで進みます。" },
+      { forgive: "努力しても報われないかもしれないという諦めを抱えてきたことを許します。わたしの努力は実ることを認めます。許可します。", affirm: "わたしの努力は、実ります。積み重ねは、確実に働いています。" },
+      { forgive: "楽しみながらやることへの罪悪感があったことを許します。楽しみながらやっていいことを認めます。許可します。", affirm: "楽しみながらやっていいです。喜びの中で動くことが、わたしの本来の姿です。" },
+      { forgive: "成果が見えないと間違った道にいる気がしてきたことを許します。わたしは正しい道にいることを認めます。許可します。", affirm: "わたしは正しい道にいます。プロセスそのものが、すでに意味を持っています。" }
+    ]
+  },
+  {
+    category: "⓯ 「女性性・体・美」のパターン",
+    cards: [
+      { forgive: "自分の女性性を全面的に肯定できていなかったことを許します。女性であるわたしをまるごと認めます。許可します。", affirm: "女性であるわたしを、まるごと認めます。わたしの女性性は、美しいです。" },
+      { forgive: "美しくあることへの複雑な感情があったことを許します。美しくあっていいことを認めます。許可します。", affirm: "美しくあっていいです。わたしの美しさは、わたしを守ります。" },
+      { forgive: "体の欲求に素直でいることへの罪悪感があったことを許します。体の欲求に素直でいていいことを認めます。許可します。", affirm: "体の欲求に素直でいていいです。欲求に正直でいることが、わたしを豊かにします。" },
+      { forgive: "外見を良く見せようとするのは浅いことだと思ってきたことを許します。自分を整えることも自分への愛であることを認めます。許可します。", affirm: "自分を整えることも、自分への愛です。外側を大切にすることも、わたしへの敬意です。" },
+      { forgive: "自分の体を心から愛せていない部分があったことを許します。この体をまるごと愛していいことを認めます。許可します。", affirm: "この体を、まるごと愛します。この体は、わたしの魂の家です。" },
+      { forgive: "感覚的な快楽を思いきり味わうことへの遠慮があったことを許します。快楽を味わっていいことを認めます。許可します。", affirm: "快楽を味わっていいです。喜びをめいっぱい感じることが、わたしを輝かせます。" }
+    ]
+  },
+  {
+    category: "⓰ 「スピリチュアルと現実の分裂」パターン",
+    cards: [
+      { forgive: "スピリチュアルに真剣でいるとお金や現実と相容れないと思ってきたことを許します。魂を生きることと豊かな現実は両立することを認めます。許可します。", affirm: "魂を生きることと豊かな現実は、両立します。" },
+      { forgive: "魂の話ができる人と日常的に楽しめる人が別々にしかいないと思ってきたことを許します。両方を同時に持っていいことを認めます。許可します。", affirm: "両方を同時に持っていいです。魂でつながりながら一緒に笑える人が、わたしのまわりにいます。" },
+      { forgive: "内側で感じていることと外側の世界の言葉がいつもずれていると感じてきたことを許します。わたしの言葉は伝わることを認めます。許可します。", affirm: "わたしの言葉は、伝わります。語るほど、わたしの言葉を受け取れる人が集まります。" },
+      { forgive: "直感で動くことへの罪悪感があったことを許します。直感で動いていいことを認めます。許可します。", affirm: "直感で動いていいです。直感は、わたしの最も正確な羅針盤です。" },
+      { forgive: "見えないものを信じることと地に足をつけることが両立しないと思ってきたことを許します。両方がわたしの本当の姿であることを認めます。許可します。", affirm: "両方がわたしの本当の姿です。わたしは見えない世界を信じながら、地に足をつけて生きます。" }
+    ]
+  },
+  {
+    category: "⓱ 「繰り返すパターン」の核心",
+    cards: [
+      { forgive: "最終的には誰にも完全にわかってもらえないと思ってきたことを許します。わたしをわかってくれる人がいることを認めます。許可します。", affirm: "わたしをわかってくれる人が、います。わたしはわかってもらえます。" },
+      { forgive: "本当に感じていることや考えていることをちゃんと受け取ってもらえることが少なかったことを許します。受け取ってもらえることを認めます。許可します。", affirm: "本当に感じていることや考えていることを、ちゃんと受け取ってもらえます。" },
+      { forgive: "わたしがいたい場所にまだたどり着けていないと感じてきたことを許します。一歩ずつ確実に近づいていることを認めます。許可します。", affirm: "わたしはもう、いたい場所に向かっています。一歩ずつ、確実に近づいています。" },
+      { forgive: "何かがいつも少しだけ足りない気がしてきたことを許します。今すでに十分あることを認めます。許可します。", affirm: "今すでに、十分あります。わたしには足りています。" },
+      { forgive: "満たされる直前で何かがズレてきたことを許します。わたしは満たされることを認めます。許可します。", affirm: "わたしは満たされます。満たされる直前で止まる必要は、もうありません。" },
+      { forgive: "わたしの人生には見えない上限がある気がしてきたことを許します。上限はないことを認めます。許可します。", affirm: "上限はありません。わたしはどこまでも広がっていけます。" },
+      { forgive: "本当のことを言っても伝わらないからと黙ることを選んできたことを許します。わたしの言葉は伝わることを認めます。許可します。", affirm: "わたしの言葉は、伝わります。語るほど、わたしの世界は本物になります。" },
+      { forgive: "本音でいられる場所にいると孤独で、本音を隠せる場所にいると自分を見失う感覚と、ずっと一緒にいたことを許します。本音のわたしを丸ごと受け取ってくれる場所があることを認めます。許可します。", affirm: "本音のわたしを丸ごと受け取ってくれる場所が、あります。わたしの居場所は、存在します。" },
+      { forgive: "愛されることへの疑いが奥の奥に根を張ってきたことを許します。わたしは愛されることを認めます。許可します。", affirm: "わたしは愛されます。愛はわたしの生まれ持った権利です。" }
+    ]
+  }
+];
+
+let allCards = [];
+let categoryStartIndex = [];
+let current = 0;
+
+data.forEach((cat, ci) => {
+  categoryStartIndex.push(allCards.length);
+  cat.cards.forEach(card => {
+    allCards.push({ ...card, category: cat.category });
+  });
+});
+
+function init() {
+  const vp = document.getElementById('viewport');
+  allCards.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'card' + (i === 0 ? ' active' : '');
+    div.id = 'card-' + i;
+    div.innerHTML = `
+      <div class="card-inner">
+        <div class="forgive-block">
+          <div class="block-label">許し・受け入れ</div>
+          <p>${c.forgive}</p>
+        </div>
+        <div class="card-divider"><span>✦</span></div>
+        <div class="affirm-block">
+          <div class="block-label">マニフェスト</div>
+          <p>${c.affirm}</p>
+        </div>
+      </div>
+    `;
+    vp.appendChild(div);
+  });
+  buildMenu();
+  update();
+}
+
+function buildMenu() {
+  const list = document.getElementById('menuList');
+  data.forEach((cat, ci) => {
+    const li = document.createElement('li');
+    li.className = 'menu-item';
+    li.innerHTML = `
+      <span class="menu-item-num">${ci + 1}</span>
+      <span class="menu-item-name">${cat.category}</span>
+      <span class="menu-item-count">${cat.cards.length}枚</span>
+    `;
+    li.onclick = () => { jumpTo(categoryStartIndex[ci]); closeMenu(); };
+    list.appendChild(li);
+  });
+}
+
+function update() {
+  const c = allCards[current];
+  document.querySelectorAll('.card').forEach((el, i) => {
+    el.classList.toggle('active', i === current);
+  });
+  document.getElementById('categoryLabel').textContent = c.category;
+  document.getElementById('progressText').textContent = (current + 1) + ' / ' + allCards.length;
+  document.getElementById('progressBar').style.width = ((current + 1) / allCards.length * 100) + '%';
+  document.getElementById('prevBtn').disabled = current === 0;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = current === allCards.length - 1 ? '完了 ✦' : '次へ →';
+  const activeCard = document.getElementById('card-' + current);
+  if (activeCard) activeCard.scrollTop = 0;
+}
+
+function go(dir) {
+  if (dir === 1 && current === allCards.length - 1) {
+    document.getElementById('completeScreen').classList.add('show');
+    return;
+  }
+  current = Math.max(0, Math.min(allCards.length - 1, current + dir));
+  update();
+}
+
+function jumpTo(idx) { current = idx; update(); }
+function openMenu() { document.getElementById('menuOverlay').classList.add('show'); }
+function closeMenu() { document.getElementById('menuOverlay').classList.remove('show'); }
+function closeMenuIfOutside(e) { if (e.target === document.getElementById('menuOverlay')) closeMenu(); }
+function restart() { current = 0; document.getElementById('completeScreen').classList.remove('show'); update(); }
+
+init();
+</script>
+</body>
+</html>
